@@ -1,0 +1,300 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+/* --- CONFIGURACIÓN GLOBAL Y RESET --- */
+:root {
+    /* Nueva Paleta: Azul brillante y traslúcido */
+    --primary-blue: #00d9ff;  /* Celeste/Azul neón brillante */
+    --dark-blue-bg: #000c1a;  /* Fondo azul oscuro profundo */
+    --card-bg: rgba(0, 24, 51, 0.75); /* Tarjetas semi-transparentes */
+    --text-color: #ffffff;
+    --border-color: #00558a;
+    
+    /* Colores de Señal */
+    --long-green: #00ffaa;
+    --short-red: #ff3b69;
+    --neutral-orange: #ffaa00;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background-color: transparent; /* Transparente para OBS */
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* --- CONTENEDOR PRINCIPAL DEL OVERLAY --- */
+.overlay {
+    width: 1125px;
+    height: 455px; /* Ancho idéntico al tuyo */
+    background: linear-gradient(
+        135deg,
+        rgba(3,15,40,.95),
+        rgba(0,25,55,.92),
+        rgba(2,8,18,.95)
+    );
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: 
+        0 0 12px rgba(0,217,255,.25),
+        0 0 40px rgba(0,217,255,.08),
+        inset 0 0 18px rgba(255,255,255,.03);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+        90deg,
+        transparent 49%,
+        rgba(255,255,255,.02) 50%,
+        transparent 51%
+    );
+    background-size: 40px 40px;
+    pointer-events: none;
+    opacity: .35;
+}
+
+/* Efecto de líneas decorativas */
+.overlay::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--primary-blue), transparent);
+}
+
+/* CABECERA */
+.header {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    border-bottom: 2px solid var(--primary-blue);
+    background: linear-gradient(
+        90deg,
+        rgba(0,15,35,.95),
+        rgba(0,30,70,.85),
+        rgba(0,15,35,.95)
+    );
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.robot-icon {
+    font-size: 40px;
+    animation: pulse 2s infinite;
+}
+
+.title {
+    color: var(--primary-blue);
+    font-size: 28px;
+    font-weight: 900;
+    text-shadow: 0 0 20px var(--primary-blue);
+    letter-spacing: 2px;
+}
+
+.binance-logo {
+    width: 40px;
+    height: 40px;
+    background: #F0B90B;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #000;
+    font-size: 24px;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary-blue);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.status-dot {
+    width: 12px;
+    height: 12px;
+    background: var(--primary-blue);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--primary-blue);
+    animation: blink 1.5s infinite;
+}
+
+/* SUBTITULO */
+.subtitle {
+    text-align: center;
+    color: var(--primary-blue);
+    font-size: 16px;
+    font-weight: 700;
+    margin: 15px 0;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+/* BLOQUES PRINCIPALES */
+.content {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    padding: 0 20px;
+}
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid rgba(0,217,255,.45);
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+    transition: all 0.3s;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.card:hover {
+    box-shadow: 0 0 25px rgba(0, 255, 136, 0.4);
+    transform: translateY(-2px);
+}
+
+.card-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.label {
+    color: #88ffaa;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.value {
+    color: var(--primary-blue);
+    font-size: 32px;
+    font-weight: 900;
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    margin: 5px 0;
+}
+
+.value.small {
+    font-size: 24px;
+}
+
+.subvalue {
+    color: #88ffaa;
+    font-size: 16px;
+    margin-top: 5px;
+}
+
+/* FOOTER */
+.footer {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin: 20px;
+    padding: 15px;
+    background: rgba(0, 217, 255, 0.05);
+    border-radius: 10px;
+    border: 1px solid rgba(0, 217, 255, 0.3);
+}
+
+.footer-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.footer-icon {
+    font-size: 28px;
+}
+
+.footer-label {
+    color: #88ffaa;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.footer-value {
+    color: #00ff88;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* COLORES DINÁMICOS - LONG VERDE, SHORT ROJO */
+.long {
+    color: #00ff88 !important;
+    text-shadow: 0 0 15px #00ff88 !important;
+}
+
+.short {
+    color: #ff4444 !important;
+    text-shadow: 0 0 15px #ff4444 !important;
+}
+
+.neutral {
+    color: #ffaa00 !important;
+    text-shadow: 0 0 15px #ffaa00 !important;
+}
+
+.pnl-positive {
+    color: #00ff88 !important;
+}
+
+.pnl-negative {
+    color: #ff4444 !important;
+}
+
+/* ANIMACIONES */
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* --- ESQUINAS ESTILO JUEGO NEÓN --- */
+.corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: var(--primary-blue);
+    border-style: solid;
+    filter: drop-shadow(0 0 4px var(--primary-blue));
+}
+
+.corner-tl { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+.corner-tr { top: -2px; right: -2px; border-width: 2px 2px 0 0; }
+.corner-bl { bottom: -2px; left: -2px; border-width: 0 0 2px 2px; }
+.corner-br {
+    bottom: -2px;
+    right: -2px;
+    border-width: 0 2px 2px 0;
+}

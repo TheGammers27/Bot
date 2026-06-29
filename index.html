@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binance Bot Overlay</title>
+<link rel="stylesheet" href="style1.css">
+</head>
+<body>
+
+<div class="overlay">
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+    
+    <div class="header">
+        <div class="header-left">
+            <div class="robot-icon">🤖</div>
+            <div class="title">BINANCE BOT TRADER FUTUROS</div>
+        </div>
+       
+        <div class="binance-logo">◈</div>
+        <div class="status">
+            <div class="status-dot" id="status-dot"></div>
+            <span id="status-text">CARGANDO...</span>
+        </div>
+    </div>
+    
+    <div class="subtitle">⚡ INFORMACIÓN DE TRADING ⚡</div>
+    
+    <div class="content">
+        <div class="card">
+            <div class="card-icon">🎯</div>
+            <div class="label">POSICIÓN</div>
+            <div id="position" class="value">--</div>
+            <div class="subvalue">BTCUSDT</div>
+        </div>
+        
+        <div class="card">
+            <div class="card-icon">💰</div>
+            <div class="label">PRECIO ACTUAL</div>
+            <div id="price" class="value small">$0.00</div>
+            <div class="subvalue">BTCUSDT</div>
+        </div>
+        
+        <div class="card">
+            <div class="card-icon">📈</div>
+            <div class="label">GANANCIA (PNL)</div>
+            <div id="pnl" class="value">$0.00</div>
+            <div id="pnl-percent" class="subvalue">(0.00%)</div>
+        </div>
+        
+        <div class="card">
+            <div class="card-icon">📡</div>
+            <div class="label">SEÑAL ACTUAL</div>
+            <div id="signal" class="value">--</div>
+            <div class="subvalue" id="signal-strength">ESPERANDO</div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <div class="footer-item">
+            <div class="footer-icon">🕐</div>
+            <div>
+                <div class="footer-label">ÚLTIMA ACTUALIZACIÓN</div>
+                <div id="lastupdate" class="footer-value">--:--:--</div>
+            </div>
+        </div>
+        
+        <div class="footer-item">
+            <div class="footer-icon">📊</div>
+            <div>
+                <div class="footer-label">TIMEFRAME</div>
+                <div class="footer-value">5M</div>
+            </div>
+        </div>
+        
+        <div class="footer-item">
+            <div class="footer-icon">🔄</div>
+            <div>
+                <div class="footer-label">APALANCAMIENTO</div>
+                <div class="footer-value">20x</div>
+            </div>
+        </div>
+		<div class="footer-item">
+            <div class="footer-icon">📈</div>
+            <div>
+                <div class="footer-label">PNL ACUMULADO</div>
+                <div id="pnl-acumulado" class="footer-value">$0.00</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function updateOverlay() {
+    try {
+        // Llama al archivo que devuelve el JSON
+        const response = await fetch('bot-status.json?' + Date.now());
+        const data = await response.json();
+        
+        // Actualizar valores
+        document.getElementById("signal").textContent = data.signal || "NEUTRAL";
+        document.getElementById("position").textContent = data.position || "SIN POSICIÓN";
+        
+        // CORREGIDO: Formato numérico con dos decimales forzados
+        document.getElementById("price").textContent = "$" + Number(data.current_price || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        
+        const pnl = parseFloat(data.pnl || 0);
+        const pnlPercent = parseFloat(data.pnl_percent || 0);
+        const pnlSign = pnl >= 0 ? '+' : '';
+        
+        document.getElementById("pnl").textContent = `${pnlSign}$${pnl.toFixed(2)}`;
+        document.getElementById("pnl-percent").textContent = `(${pnlSign}${pnlPercent.toFixed(2)}%)`;
+        document.getElementById("lastupdate").textContent = data.last_update || "--:--:--";
+        
+        // Actualizar colores según señal
+        const signal = String(data.signal || "").toUpperCase();
+        const signalBox = document.getElementById("signal");
+        const positionBox = document.getElementById("position");
+        const pnlBox = document.getElementById("pnl");
+        const pnlPercentBox = document.getElementById("pnl-percent");
+        
+        // Reset clases
+        signalBox.className = "value";
+        positionBox.className = "value";
+        pnlBox.className = "value";
+        pnlPercentBox.className = "subvalue";
+        
+		// Actualizar PNL Acumulado
+        const pnlAcumulado = parseFloat(data.pnl_acumulado || 0);
+        const signAcumulado = pnlAcumulado >= 0 ? '+' : '';
+        const pnlAcumuladoBox = document.getElementById("pnl-acumulado");
+        
+        pnlAcumuladoBox.textContent = `${signAcumulado}$${pnlAcumulado.toFixed(2)} USDT`;
+		
+		// Color dinámico para el acumulado
+        
+        if (pnlAcumulado >= 0) {
+            pnlAcumuladoBox.style.color = "#00ff88"; // Verde
+        } else {
+            pnlAcumuladoBox.style.color = "#ff4444"; // Rojo
+        }
+		
+        if (signal === "LONG") {
+            signalBox.classList.add("long");
+            positionBox.classList.add("long");
+            document.getElementById("signal-strength").textContent = "FUERTE";
+        } else if (signal === "SHORT") {
+            signalBox.classList.add("short");
+            positionBox.classList.add("short");
+            document.getElementById("signal-strength").textContent = "FUERTE";
+        } else {
+            signalBox.classList.add("neutral");
+            positionBox.classList.add("neutral");
+            document.getElementById("signal-strength").textContent = "ESPERANDO";
+        }
+        
+        // Color PNL
+        if (pnl >= 0) {
+            pnlBox.classList.add("pnl-positive");
+            pnlPercentBox.classList.add("pnl-positive");
+        } else {
+            pnlBox.classList.add("pnl-negative");
+            pnlPercentBox.classList.add("pnl-negative");
+        }
+        
+        // Status del bot
+        document.getElementById("status-text").textContent = data.bot_running ? "EN EJECUCIÓN" : "DETENIDO";
+        document.getElementById("status-dot").style.background = data.bot_running ? "#00ff88" : "#ff4444";
+        document.getElementById("status-dot").style.boxShadow = `0 0 10px ${data.bot_running ? "#00ff88" : "#ff4444"}`;
+        
+        
+        
+    } catch (err) {
+        console.log("Error:", err);
+        document.getElementById("status-text").textContent = "OFFLINE";
+        document.getElementById("status-dot").style.background = "#ff4444";
+        document.getElementById("status-dot").style.boxShadow = "0 0 10px #ff4444";
+    }
+}
+
+updateOverlay();
+setInterval(updateOverlay, 3000);
+
+</script>
+
+</body>
+</html>
